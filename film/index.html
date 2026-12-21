@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daybreak Coffee Co. — Independent motion study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7e6c4;background:#1c1715;font:14px Arial,sans-serif}
+main{display:grid;justify-items:center;align-content:center;gap:14px;min-height:100vh;min-height:100svh;padding:16px}
+video{width:min(100%,calc((100svh - 122px)*9/16),520px);aspect-ratio:9/16;background:#29211e}
+p{margin:0;line-height:1.4;text-align:center}a{color:inherit;text-underline-offset:3px}
+</style>
+<main>
+<video playsinline controls loop muted preload="metadata" poster="poster.jpg" aria-label="At 6:59 a sleepy coffee bean wakes up. At seven the sun rises from a cup. Daybreak Coffee Co. opens daily at 7 am." src="daybreak.mp4"></video>
+<p>Daybreak Coffee Co. · Fictional brand<br>Independent motion study · <a href="daybreak.mp4" download>Download MP4</a></p>
+</main>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('video').play().catch(()=>{})</script>
+</html>

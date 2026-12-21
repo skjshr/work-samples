@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lemonade Lab · Your first JavaScript course</title>
+<style>
+:root{--ink:#173e32;--green:#146047;--milk:#fffdf5;--sun:#ffda4d;--rule:#d7decb;--dim:#52685f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--milk);color:var(--ink);font:17px/1.5 'Segoe UI',Arial,sans-serif}
+button,select{font:inherit;font-weight:650;color:inherit;cursor:pointer;background:white;border:1px solid #a3b7aa;padding:9px 16px;border-radius:9px}
+button:hover,select:hover{border-color:var(--green);background:#f5f5df}
+button:focus-visible,select:focus-visible{outline:3px solid #ee811e;outline-offset:3px}
+[hidden]{display:none!important}
+header,main,nav{width:min(1090px,90%);margin:auto}
+header,.row,.top,.brand,.progress{display:flex;align-items:center;gap:12px}
+header,.top{justify-content:space-between}
+header{padding:24px 0 19px}
+.brand{font:bold 29px Georgia,serif;letter-spacing:-1px}
+.brand svg{width:46px}
+.progress{font-size:14px;font-weight:650}
+progress{height:10px;width:120px;accent-color:var(--green);appearance:none;border:0;background:#e4e9d8;border-radius:20px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e4e9d8}
+progress::-webkit-progress-value{background:var(--green)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid var(--rule);padding:8px 0;gap:5px}
+nav button{background:none;border:0;border-radius:7px;font-size:15px;padding:9px 4px}
+nav button span{display:inline-block;font:700 13px/24px Consolas,monospace;width:24px;border-radius:50%;margin-right:7px;color:var(--green);background:#edf1e5}
+nav button[aria-current]{background:#ffec99}
+nav [aria-current] span,nav .done span{background:var(--ink);color:white}
+main{display:grid;grid-template-columns:1.3fr 1fr;align-items:start;gap:5%;padding:37px 0 60px}
+article,aside{min-width:0}
+.label,.top{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.6px}
+.label{color:var(--green)}
+h1{font:700 clamp(36px,4.4vw,54px)/1.05 Georgia,serif;letter-spacing:-1.8px;margin:10px 0 17px}
+p{margin:0 0 14px}
+code,pre,#out{font-family:Consolas,'Courier New',monospace}
+code{font-size:.94em;background:#ecf0df;padding:1px 4px;border-radius:4px}
+.editor{margin:22px 0;background:#153a32;color:#e7f4dd;border-radius:14px;overflow:hidden}
+.top{padding:11px 20px;border-bottom:1px solid #ffffff32;color:#cadfca}
+.top span:last-child{font:14px Consolas,monospace;letter-spacing:0;text-transform:none}
+pre{margin:0;padding:20px;line-height:1.62;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.str{color:#ffe283}.key{color:#8ce1c2}mark{background:#ffdf68;color:var(--ink);padding:1px 2px;border-radius:3px}
+h2{font-size:20px;margin:0 0 11px;line-height:1.3}
+.row{gap:9px;flex-wrap:wrap}
+#choices button{font:600 16px/1.4 Consolas,monospace}
+#choices [aria-pressed=true]{background:#fff0ae;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.actions{margin-top:19px}
+.primary,.primary:hover{background:var(--green);color:white;padding:11px 23px;border:1px solid transparent}
+.primary:hover{background:#103c30}
+.plain{font-size:15px;border:none;background:none;text-decoration:underline;text-underline-offset:4px;padding:9px}
+aside{border:1.5px solid var(--ink);border-radius:19px;overflow:hidden;background:#fff;box-shadow:0 4px 0 #173e32}
+.scene{background:#d7f2dc;position:relative;border-bottom:1.5px solid var(--ink)}
+.scene svg{width:100%;display:block}
+#sign{position:absolute;inset:64% 15% auto;height:25%;display:grid;place-items:center;font:bold clamp(22px,3vw,34px) Georgia,serif;color:white}
+.receipt{padding:22px 25px}
+#out{min-height:44px;font-size:20px;font-weight:700;white-space:pre-line;overflow-wrap:anywhere;margin:9px 0}
+#out.empty{font:16px/1.5 'Segoe UI',Arial,sans-serif;color:var(--dim)}
+#note{padding-top:16px;border-top:2px dashed var(--rule);font-size:16px}
+#note p:last-child{margin-bottom:0}
+#note strong{display:block;color:var(--green);margin-bottom:4px}
+#note .hint{color:#9b410d}
+#fields{margin-top:10px;gap:16px}
+label{font-size:15px;font-weight:650;display:flex;align-items:center;gap:8px}
+select{background:#ffed9f}
+#next,#serve{margin-top:16px}
+#next{width:100%;background:var(--sun);border-color:var(--ink)}
+@media(max-width:900px){
+ main{gap:3%}nav button{font-size:14px}nav button span{display:block;margin:0 auto 3px}
+ pre{font-size:14px;padding:15px}.receipt{padding:18px}
+}
+@media(max-width:740px){
+ body{font-size:16px}header{padding:14px 0}.brand{font-size:23px;gap:6px}.brand svg{width:34px}
+ progress{width:68px}.progress{gap:3px;flex-direction:column;font-size:12px}
+ nav{grid-template-columns:repeat(3,1fr);gap:3px;padding:5px 0}
+ nav button{font-size:13px;padding:6px 0}nav button span{display:inline-block;width:19px;font:700 11px/19px Consolas,monospace;margin:0 4px 0 0}
+ main{display:block;padding-top:22px}aside{margin-top:24px}h1{font-size:36px}.editor{margin:16px 0}
+ .scene svg{max-height:206px}#sign{font-size:23px}
+ #choices button{font-size:14px;padding:8px 11px}.actions{gap:4px}.plain{font-size:14px;padding:7px}
+ .primary{padding:10px 15px}.top{padding:9px 15px}#out{min-height:30px}
+}
+@media(max-width:360px){nav button{font-size:12px}.brand{font-size:21px}pre{font-size:13px;padding:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 54 49" aria-hidden="true" stroke="#173e32" stroke-width="2.4" stroke-linejoin="round">
+   <path fill="#ffda4d" d="M8 27Q11 10 30 11L36 9Q44 10 43 18Q45 37 22 42Q9 50 7 38Q1 32 8 27Z"/>
+   <path fill="#389f55" d="M36 10Q34 -1 52 3Q49 17 36 10Z"/>
+   <path d="M13 27Q15 20 22 18" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+  </svg>
+  Lemonade Lab
+ </div>
+ <div class="progress"><progress max="6" value="0" aria-label="Course progress"></progress><span id="count"></span></div>
+</header>
+<nav aria-label="Lessons"></nav>
+<main>
+ <article>
+  <div id="step" class="label"></div>
+  <h1 id="title" tabindex="-1"></h1>
+  <div id="intro"></div>
+  <div class="editor">
+   <div class="top"><span>JavaScript</span><span>stand.js</span></div>
+   <pre id="code"></pre>
+  </div>
+  <section id="predict">
+   <h2 id="question"></h2>
+   <div class="row" id="choices" role="group" aria-labelledby="question"></div>
+  </section>
+  <section id="practice" hidden>
+   <h2>Your turn</h2>
+   <p id="task"></p>
+   <div class="row" id="fields"></div>
+  </section>
+  <div class="row actions">
+   <button class="primary" id="run">▶ &nbsp; Run code</button>
+   <button class="plain" id="solution" hidden>Show answer</button>
+   <button class="plain" id="reset">Reset lesson</button>
+  </div>
+ </article>
+ <aside aria-label="Your lemonade stand">
+  <div class="scene" aria-hidden="true">
+   <svg viewBox="0 0 440 280" fill="none" stroke="#173e32" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+     <g id="fruit"><ellipse fill="#ffda4d" rx="16" ry="12" transform="rotate(-24)"/><path d="M9 -11Q10 -22 23 -18Q19 -8 9 -11Z" fill="#4db16c"/><path d="M-9 -2L-6 -5" stroke="white" stroke-width="3"/></g>
+     <g id="cup">
+      <path d="M-20 0H20L15 50H-15Z" fill="#fffdf5"/><path d="M-17 15H17L14 47H-14Z" fill="#ffda4d" stroke="none"/>
+      <path d="M2 28L11 -13L27 -18" stroke="#df613b" stroke-width="5"/><path d="M-20 0H20"/>
+      <path d="M-10 22L-9 32" stroke="white" stroke-width="5"/>
+     </g>
+     <path id="stripe" d="M0 0H48V23A24 21 0 0 1 0 23Z"/>
+    </defs>
+    <circle cx="382" cy="65" r="33" fill="#ffe588" stroke="none"/>
+    <path d="M12 117H76M30 104H96M360 123H423" stroke="#fffdf5" stroke-width="7"/>
+    <path fill="#9fd39d" d="M-3 185Q7 152 30 172Q29 134 70 151L390 175Q407 132 426 160L445 156V280H-3Z" stroke="none"/>
+    <path d="M-4 220H444V281H-4" fill="#f5edbf"/>
+    <ellipse cx="220" cy="263" rx="186" ry="9" fill="#ddd699" stroke="none"/>
+    <path d="M81 75H98V175H81ZM342 75H359V175H342Z" fill="#e1a664"/>
+    <path d="M52 53L82 18H358L388 53Z" fill="#fffdf5"/>
+    <path d="M52 53L82 18H121L100 53ZM148 53L161 18H200L196 53ZM244 53L240 18H279L292 53ZM340 53L319 18H358L388 53Z" fill="#ffcf44"/>
+    <g transform="translate(52 53)" fill="#ffcf44">
+     <use href="#stripe"/><use href="#stripe" x="48" fill="#fffdf5"/><use href="#stripe" x="96"/>
+     <use href="#stripe" x="144" fill="#fffdf5"/><use href="#stripe" x="192"/><use href="#stripe" x="240" fill="#fffdf5"/><use href="#stripe" x="288"/>
+    </g>
+    <use href="#fruit" x="124" y="155"/><use href="#fruit" x="159" y="155"/><use href="#fruit" x="144" y="134"/>
+    <use href="#cup" x="267" y="115"/><use href="#cup" x="313" y="115"/>
+    <path d="M70 173H370V261H70Z" fill="#efbc72"/>
+    <path d="M84 188V250M356 188V250M95 188V250M345 188V250"/>
+    <rect x="57" y="165" width="326" height="13" rx="4" fill="#fff1bd"/>
+    <rect x="107" y="185" width="226" height="59" rx="6" fill="#173e32"/>
+    <path d="M36 65V86M26 75H46M396 188V204M388 196H404" stroke="#173e32" stroke-width="3"/>
+   </svg>
+   <div id="sign">Lemonade</div>
+  </div>
+  <div class="receipt" aria-live="polite" aria-atomic="true">
+   <div class="label" id="outputLabel">Console output</div>
+   <div id="out" class="empty"></div>
+   <div id="note"></div>
+   <button id="serve" hidden>Sell one more cup</button>
+   <button id="next" hidden></button>
+  </div>
+ </aside>
+</main>
+<script>
+'use strict';
+// Each displayed example uses the body of the same function that runs it.
+// Inputs are indices into fixed lists. No source text is evaluated.
+const lessons = [
+  {
+    name:'Output', title:'Open your stand',
+    intro:'<p>JavaScript gives a web page instructions. In six lessons, you’ll build a lemonade stand with a sign that updates as you sell cups.</p><p><code>console.log()</code> prints a message in the console, a place to see what your code does. Put the text inside quotes between the parentheses.</p>',
+    play(console, arg0) {
+      console.log(arg0);
+    },
+    options:[['Message','Open!','Fresh lemons','Sold out!']],
+    question:'What will the console print?', choices:['"Open!"','Open!','Nothing'], correct:1,
+    why:'The quotes tell JavaScript where the text starts and ends. Only Open! is printed. The semicolon ends the instruction.',
+    task:'You sold the last cup. Change the message to print Sold out! and run it again.',
+    hint:'Look for the message that tells customers there’s no lemonade left.',
+    answer:[2]
+  },
+  {
+    name:'Variables', title:'Ring up a sale',
+    intro:'<p>A variable gives a value a name. <code>const cups = 2;</code> stores the number 2 under the name <code>cups</code>. A <code>const</code> keeps its value during this run.</p><p><code>*</code> multiplies numbers. A string is text in quotes. Here <code>+</code> joins the string <code>"$"</code> to the result.</p>',
+    play(console, arg0) {
+      const cups = arg0;
+      const price = 3;
+      const total = cups * price;
+      console.log("$" + total);
+    },
+    options:[['Cups',2,3,4,5]],
+    question:'How much for two cups?', choices:['$5','$23','$6'],correct:2,
+    why:'Two cups at $3 each cost 2 × 3 = 6 dollars. The dollar sign turns that result into the text $6.',
+    task:'Keep the price at $3. How many cups will bring in $12?',
+    hint:'Divide the $12 target by the price of one cup.',answer:[2]
+  },
+  {
+    name:'Conditions',title:'Give away a slice',
+    intro:'<p>Orders of three cups or more get a free lemon slice. <code>if</code> checks a condition. The symbol <code>&gt;=</code> means “greater than or equal to.”</p><p>If the check is true, the first block between braces runs. Otherwise, <code>else</code> runs the second block.</p>',
+    play(console, arg0) {
+      const cups = arg0;
+      if (cups >= 3) {
+        console.log("Free slice!");
+      } else {
+        console.log("No extra");
+      }
+    },
+    options:[['Cups',3,2,4,5]],
+    question:'What happens at exactly three cups?',choices:['Free slice!','No extra','Both messages'],correct:0,
+    why:'Three is equal to three, so the first block runs. JavaScript skips the else block.',
+    task:'Test the other branch. Choose an order just below the three-cup threshold to print No extra.',
+    hint:'At three cups the customer still gets a slice. Try one cup fewer.',answer:[1]
+  },
+  {
+    name:'Functions',title:'Reuse the recipe',
+    intro:'<p>A function is a set of instructions you can use again. Here <code>cups</code> stands for the number you give it. <code>return</code> sends the calculated price back.</p><p>Writing <code>cost(2)</code> runs the function with 2 cups. Read each call separately, from top to bottom.</p>',
+    play(console, arg0) {
+      function cost(cups) {
+        return cups * 3;
+      }
+      console.log(cost(2));
+      console.log(cost(arg0));
+    },
+    options:[['Second order',4,3,5,6]],
+    question:'Which two numbers print, in order?',choices:['2 then 4','6 then 12','12 then 6'],correct:1,
+    why:'cost(2) returns 6. The same instructions run again with 4, returning 12. Each console.log starts a new line.',
+    task:'Keep the first order at $6. Change the second call so it returns 15 dollars.',
+    hint:'Each call multiplies its own input by 3. Which number times 3 makes 15?',answer:[2]
+  },
+  {
+    name:'Loops',title:'Count the cups',
+    intro:'<p>An array holds a list in square brackets. Each number in <code>orders</code> is one customer’s cup count. A <code>for...of</code> loop visits each number in turn.</p><p><code>let</code> allows a value to change. Each time through the loop, <code>sold = sold + cups</code> adds the current order to the running count.</p>',
+    play(console, arg0) {
+      const orders = [2, 1, arg0];
+      let sold = 0;
+      for (const cups of orders) {
+        sold = sold + cups;
+      }
+      console.log(sold);
+    },
+    options:[['Last order',3,4,5,6]],
+    question:'What prints after the loop?',choices:['3','2 then 3 then 6','6'],correct:2,
+    why:'The running count goes from 0 to 2, then 3, then 6. The print instruction sits outside the braces, so it runs once at the end.',
+    task:'A late customer changes the last order. Make the day’s total exactly 8 cups.',
+    hint:'The first two orders add up to 3. How many more cups make 8?',answer:[2]
+  },
+  {
+    name:'Live sign',title:'Light up the sign',
+    intro:'<p>HTML describes what’s on a web page. The HTML element <code>&lt;div id="sign"&gt;Lemonade&lt;/div&gt;</code> holds the words on your stand’s dark sign.</p><p><code>document.getElementById("sign")</code> finds that element by its ID. Assigning a value to <code>textContent</code> replaces the words on the sign.</p>',
+    play(document, arg0, arg1) {
+      const cups = arg0;
+      const price = arg1;
+      function cost(count) {
+        return count * price;
+      }
+      const sign = document.getElementById("sign");
+      sign.textContent = "$" + cost(cups);
+    },
+    options:[['Cups',2,3,4,5],['Price',3,2,4,5]],
+    question:'What will the sign say?',choices:['$6','Lemonade','$3'],correct:0,
+    why:'cost(2) returns 6, then textContent puts $6 on the actual stand. The page itself is your output.',
+    task:'Set the price to $4 and sell enough cups to display $20. Then try selling one more.',
+    hint:'Choose a $4 price first. Divide $20 by that price to find the cup count.',answer:[3,2]
+  }
+];
+const $ = id => document.getElementById(id);
+const complete = new Set();
+const last = lessons.length - 1;
+let index, lesson, guess, practice;
+function navigate() {
+  $('count').textContent = complete.size + ' / 6 complete';
+  document.querySelector('progress').value = complete.size;
+  document.querySelector('nav').replaceChildren(...lessons.map((item,i) => {
+    const b = document.createElement('button');
+    b.innerHTML = '<span>' + (complete.has(i) ? '✓' : i+1) + '</span>' + item.name;
+    if (complete.has(i)) b.className = 'done';
+    if (i === index) b.setAttribute('aria-current','step');
+    b.onclick = () => load(i);
+    return b;
+  }));
+}
+function inputs() {
+  return lesson.options.map((row,i) => row[$('input'+i).selectedIndex+1]);
+}
+function showCode() {
+  const values = inputs();
+  const source = lesson.play.toString().split('\n').slice(1,-1).map(line => line.slice(6)).join('\n');
+  // Color only known tokens. The rest stays plain text.
+  $('code').replaceChildren();
+  for (const token of source.split(/("[^"]*"|\b(?:const|let|if|else|function|return|for|of|arg\d)\b)/g)) {
+    if (/^arg\d$/.test(token)) {
+      const el = document.createElement(practice ? 'mark' : 'span');
+      el.textContent = JSON.stringify(values[Number(token[3])]);
+      if (!practice && el.textContent.startsWith('"')) el.className = 'str';
+      $('code').append(el);
+    } else if (/^"|^(const|let|if|else|function|return|for|of)$/.test(token)) {
+      const el = document.createElement('span');
+      el.className = token.startsWith('"') ? 'str' : 'key';
+      el.textContent = token;
+      $('code').append(el);
+    } else $('code').append(token);
+  }
+}
+function clearResult(message) {
+  $('out').className = 'empty';
+  $('out').textContent = message;
+  $('note').hidden = $('next').hidden = $('serve').hidden = true;
+  $('sign').textContent = 'Lemonade';
+}
+function explain(heading, text, hint = false) {
+  const title = document.createElement('strong');
+  title.textContent = heading;
+  if (hint) title.className = 'hint';
+  $('note').hidden = false;
+  $('note').replaceChildren(title,text);
+}
+function load(i, focus = true) {
+  index = i;
+  lesson = {...lessons[i],options:lessons[i].options.map(row => row.slice())};
+  practice = false;
+  guess = -1;
+  navigate();
+  $('step').textContent = 'JavaScript for beginners  /  0' + (i+1);
+  $('title').textContent = lesson.title;
+  $('intro').innerHTML = lesson.intro;
+  $('question').textContent = lesson.question;
+  $('task').textContent = lesson.task;
+  $('outputLabel').textContent = i === last ? 'Live sign' : 'Console output';
+  $('run').textContent = '▶  Run code';
+  $('practice').hidden = $('solution').hidden = true;
+  $('predict').hidden = false;
+  $('choices').replaceChildren(...lesson.choices.map((text,j) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.setAttribute('aria-pressed','false');
+    b.onclick = () => {
+      guess = j;
+      for (const item of $('choices').children) item.setAttribute('aria-pressed',String(item === b));
+      $('run').textContent = '▶  Run code';
+    };
+    return b;
+  }));
+  $('fields').replaceChildren(...lesson.options.map(([name,...values],j) => {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.id = 'input' + j;
+    for (const value of values) select.add(new Option(value));
+    select.onchange = () => {
+      clearResult('The code changed. Run it to see the result.');
+      showCode();
+    };
+    label.append(name,select);
+    return label;
+  }));
+  showCode();
+  clearResult('Choose a prediction, then press Run code.');
+  if (focus) {
+    $('title').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function execute() {
+  const values = inputs();
+  $('out').className = '';
+  if (index === last) {
+    lesson.play(document,...values);
+    $('out').textContent = values[0] + ' cups × $' + values[1] + ' = ' + $('sign').textContent;
+  } else {
+    const lines = [];
+    lesson.play({log: value => { lines.push(value); console.log(value); }},...values);
+    $('out').textContent = lines.join('\n');
+  }
+}
+function check() {
+  const solved = lesson.answer.every((n,i) => $('input'+i).selectedIndex === n);
+  if (!solved) {
+    $('serve').hidden = $('next').hidden = true;
+    explain('Try again',lesson.hint,true);
+    return;
+  }
+  complete.add(index);
+  navigate();
+  const finished = complete.size === lessons.length;
+  const next = index < last ? index+1 : lessons.findIndex((_,i) => !complete.has(i));
+  const message = index === last ? 'Your sign works! Sell another cup to see the total change.' : 'Your program produced the requested result.';
+  explain(finished ? 'All six lessons complete!' : 'Challenge complete!',message);
+  $('serve').hidden = index !== last;
+  $('next').hidden = next < 0;
+  if (next >= 0) {
+    $('next').textContent = 'Next · ' + lessons[next].title + '  →';
+    $('next').onclick = () => load(next);
+  }
+}
+$('run').onclick = () => {
+  if (!practice && guess < 0) {
+    $('run').textContent = 'Pick an answer first ↑';
+    $('choices').firstElementChild.focus();
+    return;
+  }
+  execute();
+  if (!practice) {
+    const correct = guess === lesson.correct;
+    explain(correct ? 'You predicted it!' : 'Take another look',lesson.why,!correct);
+    practice = true;
+    $('predict').hidden = true;
+    $('practice').hidden = $('solution').hidden = false;
+    $('run').textContent = '▶  Run & check';
+    showCode();
+  } else check();
+  document.querySelector('.receipt').scrollIntoView({block:'nearest'});
+};
+$('solution').onclick = () => {
+  lesson.answer.forEach((n,i) => { $('input'+i).selectedIndex = n; });
+  showCode();
+  clearResult('Answer loaded. Press Run & check to try it.');
+  $('run').focus();
+  $('code').scrollIntoView({block:'nearest'});
+};
+$('reset').onclick = () => {
+  complete.delete(index);
+  load(index);
+};
+$('serve').onclick = () => {
+  const cups = inputs()[0] + 1;
+  if (!lesson.options[0].includes(cups)) {
+    lesson.options[0].push(cups);
+    $('input0').add(new Option(cups));
+  }
+  $('input0').value = String(cups);
+  showCode();
+  execute();
+  explain('Another sale!', 'The button increased cups by 1 and ran the code again. Each new cup adds $4 to the sign.');
+};
+load(0,false);
+</script>
+</body>
+</html>

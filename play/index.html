@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Beacon Bay · A little voyage</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff3d4;--gold:#ffca69;--muted:#a8cbd1;--edge:#335564}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 40% 10%,#143849,#071622 73%);color:var(--cream);font:17px/1.5 'Segoe UI',Arial,sans-serif;display:grid;place-items:center}
+main{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 296px;gap:clamp(26px,5vw,74px);width:min(94%,1090px,calc(98svh + 300px));padding:24px 0}
+.chart{position:relative;border-radius:21px;overflow:hidden;border:1px solid #547581;box-shadow:0 18px 45px #010b1477}
+canvas{display:block;width:100%;aspect-ratio:900/840;touch-action:none;cursor:crosshair}
+header{display:flex;align-items:center;gap:9px;color:var(--gold);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:2px}
+header::before{content:'✦';font-size:19px}
+h1,h2{font:normal 67px/.95 Georgia,serif;margin:14px 0 20px;letter-spacing:-2.5px}
+h1 i{color:var(--gold)}
+p{color:var(--muted);margin:0 0 20px}
+strong{color:var(--cream);font-weight:600}
+.stats{display:flex;justify-content:space-between;gap:20px;padding:15px 0 11px;border-block:1px solid var(--edge)}
+.stats span{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:bold}
+.stats b{font-size:26px;font-variant-numeric:tabular-nums;font-weight:600}
+.stats div:first-child b{color:var(--gold)}
+.stats .low{color:#ff9188}
+#message{font-size:15px;min-height:56px;margin:14px 0 0}
+button{border:1px solid #507584;border-radius:13px;background:#1c4051;color:var(--cream);font:600 16px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;padding:12px 20px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:hover{background:#30596b}
+button:active{transform:translateY(2px)}
+.helm{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.keys{display:grid;grid-template-columns:repeat(3,52px);gap:5px}
+.keys button{padding:4px;height:48px;box-shadow:0 3px #041421;font-size:23px}
+.keys button:first-child{grid-column:2}
+.keys button:nth-child(2){grid-column:1}
+#restart{font-size:14px;background:none;padding:10px 12px}
+small{display:block;font-size:13px;color:var(--muted);margin-top:19px}
+#end{position:absolute;inset:0;text-align:center;display:grid;place-content:center;padding:22px;background:#031523e8;backdrop-filter:blur(4px)}
+#end[hidden]{display:none}
+#end h2{font-size:clamp(35px,5vw,60px);letter-spacing:-1px;margin:0 0 12px}
+#end p{max-width:340px;margin:0 auto 20px}
+#again{justify-self:center;background:var(--gold);border:0;color:#172636}
+@media(max-width:800px){
+main{display:flex;flex-direction:column;gap:0;width:min(94%,560px);padding:15px 0}
+section{display:contents}.chart{width:100%;order:3;border-radius:13px}
+header{display:none}h1{order:0;font-size:39px;letter-spacing:-1px;margin:0 0 9px}
+.intro{order:1;font-size:15px;text-align:center;max-width:385px;margin:0 0 10px}
+.stats{order:2;width:100%;padding:7px 4px;border-bottom:0}
+.stats b{font-size:20px}.stats span{display:inline;font-size:10px;margin-right:5px;letter-spacing:.6px}
+#message{order:4;text-align:center;margin:9px 0;min-height:23px;font-size:14px}
+.helm{order:5;width:100%;justify-content:center;position:relative}
+.keys{grid-template-columns:repeat(3,55px)}
+#restart{position:absolute;right:0;padding:10px 7px;font-size:13px}
+small{order:6;margin-top:12px;text-align:center}
+}
+@media(max-width:360px){.keys{grid-template-columns:repeat(3,47px)}.stats span{display:block}.intro{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="chart">
+  <canvas width="900" height="840" aria-label="A boat on a nine by seven sea chart. Use the arrow keys to sail."></canvas>
+  <div id="end" hidden>
+   <h2 id="result"></h2><p id="recap"></p>
+   <button id="again">Sail again ↻</button>
+  </div>
+ </div>
+ <section>
+  <header>A twilight voyage</header>
+  <h1>Beacon <i>Bay</i></h1>
+  <p class="intro">Pick up <strong>3 golden lanterns</strong>, then dock at the <strong>lighthouse</strong>. Each move uses one unit of fuel.</p>
+  <div class="stats">
+   <div><span>Lanterns</span><b id="lamps"></b></div>
+   <div><span>Fuel</span><b id="fuel"></b></div>
+   <div><span>Score</span><b id="score"></b></div>
+  </div>
+  <p id="message" role="status"></p>
+  <div class="helm">
+   <div class="keys">
+    <button aria-label="North" data-dir="Up">↑</button>
+    <button aria-label="West" data-dir="Left">←</button>
+    <button aria-label="South" data-dir="Down">↓</button>
+    <button aria-label="East" data-dir="Right">→</button>
+   </div>
+   <button id="restart">↻ Reset</button>
+  </div>
+  <small>Use arrow keys or tap toward your next stop. One tap moves one space.</small>
+ </section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), c=canvas.getContext('2d');
+const dirs={Up:[0,-1],Left:[-1,0],Down:[0,1],Right:[1,0]};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let x,y,angle,lamps,fuel,score,finished,trail,flash;
+function start(){
+ x=4;y=6;angle=0;lamps=[[1,5],[2,1],[7,4]];fuel=23;score=0;finished=false;trail=[];flash=null;
+ $('end').hidden=true;
+ update('Find a short route. Spare fuel earns points.');
+}
+function update(text){
+ $('lamps').textContent=(3-lamps.length)+' / 3';
+ $('fuel').textContent=fuel;
+ $('fuel').classList.toggle('low',fuel<=5);
+ $('score').textContent=score;
+ $('message').textContent=text;
+}
+function move(dir){
+ if(finished)return;
+ const [dx,dy]=dirs[dir];
+ if(x+dx<0||x+dx>8||y+dy<0||y+dy>6){update('Open water ends here. Turn back.');return}
+ trail.push([x,y]);if(trail.length>5)trail.shift();
+ x+=dx;y+=dy;angle=Math.atan2(dx,-dy);fuel--;
+ const before=lamps.length;
+ lamps=lamps.filter(([a,b])=>a!==x||b!==y);
+ const found=before!==lamps.length;
+ if(found){score+=100;flash=performance.now()}
+ const docked=x===7&&y===0;
+ const won=docked&&!lamps.length;
+ if(won||fuel===0){
+  finished=true;
+  if(won)score+=200+10*fuel;
+  $('result').textContent=won?'Home by dusk!':'Out of fuel';
+  $('recap').textContent=score+' points · '+(won?'300 for lanterns, 200 for docking and '+10*fuel+' for spare fuel.':'Try the lower left lantern first, then head north.');
+  $('end').hidden=false;
+  $('again').focus({preventScroll:true});
+  update(won?'All lanterns delivered.':'Reset to try a shorter route.');
+ }else if(docked)update('The keeper needs all three lanterns.');
+ else if(!lamps.length)update('Head for the lighthouse at the top right!');
+ else if(found)update('+100 points! '+lamps.length+(lamps.length===1?' lantern left.':' lanterns left.'));
+ else update('Collect '+lamps.length+(lamps.length===1?' more lantern.':' more lanterns.'));
+}
+for(const b of document.querySelectorAll('[data-dir]')) b.onclick=()=>move(b.dataset.dir);
+$('restart').onclick=$('again').onclick=start;
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key.startsWith('Arrow')&&Object.hasOwn(dirs,e.key.slice(5))){
+  e.preventDefault();if(!e.repeat)move(e.key.slice(5));
+ }
+ if(e.key==='r'&&!e.repeat)start();
+});
+canvas.addEventListener('click',e=>{
+ const r=canvas.getBoundingClientRect(),dx=(e.clientX-r.left)*900/r.width-50-x*100,dy=(e.clientY-r.top)*840/r.height-190-y*100;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<50)return;
+ move(Math.abs(dx)>Math.abs(dy)?dx>0?'Right':'Left':dy>0?'Down':'Up');
+});
+function gradient(y,h,...colors){
+ const g=c.createLinearGradient(0,y,0,y+h);
+ colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+}
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
+function path(color,...points){
+ c.fillStyle=color;c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fill()
+}
+function line(color,size,...points){
+ c.strokeStyle=color;c.lineWidth=size;c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.stroke()
+}
+function glow(x,y,r,color){
+ const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#ffac2600');oval(x,y,r,r,g)
+}
+function scenery(t){
+ rect(0,0,900,145,gradient(0,145,'#403e70','#cb727a','#ffd49b'));
+ for(let i=0;i<44;i++)oval(i*197%900,i*i*19%86,1.4,1.4,'#ffe2bcaa');
+ glow(246,110,105,'#ffa74caa');oval(246,110,48,48,'#ffe3ad');
+ path('#8e5973',0,77,67,100,157,78,243,132,401,91,497,120,630,74,752,114,900,70,900,145,0,145);
+ path('#483e63',0,64,33,73,102,113,135,107,215,140,362,141,440,118,498,124,540,98,668,139,780,108,900,87,900,146,0,146);
+ for(let i=0;i<3;i++) {
+  const a=344+40*i,b=52+Math.cos(i*3)*7;
+  line('#41354b',3,a,b,a+8,b+2,a+13,b+7,a+18,b+2,a+26,b)
+ }
+ rect(0,140,900,700,gradient(140,700,'#3a8290','#18556d','#0f354e','#10293d'));
+ for(let i=0;i<210;i++){
+  const a=(i*193)%902,b=146+((i*i*53+7*i)%690);
+  rect(a+Math.sin(t+i)*6,b,5+(i*7)%43,2,'#8eece520');
+ }
+ for(let i=0;i<19;i++)rect(213+Math.sin(t*1.3+i*3)*28,143+i*8,35+Math.sin(i*7)*18,3,'#ffca8255');
+ for(let a=1;a<9;a++)rect(a*100,140,1.6,700,'#cdfcf32b');
+ for(let b=1;b<7;b++)rect(0,b*100+140,900,1.6,'#cdfcf32b');
+ for(let a=0;a<9;a++)for(let b=0;b<7;b++)oval(50+a*100,190+b*100,3,3,'#b8f9fa57');
+ // Headland and the keeper's tower
+ path('#182b41',642,142,688,120,738,117,790,123,838,96,900,87,900,154,819,151,795,140);
+ path('#ffedcd',727,127,738,56,762,56,773,127);
+ path('#db524e',732,96,735,77,765,77,768,96);
+ rect(744,108,12,19,'#223a4d');rect(732,37,36,23,'#172b3e');rect(737,40,26,16,'#ffe78f');
+ path('#f47b5b',726,37,750,19,774,37);
+ const beam=28*Math.sin(t*.75);
+ path('#ffe99939',740,42,740,54,260,108+beam,260,8+beam);
+ glow(750,48,54,'#ffda78bb');
+ for(let i=0;i<3;i++)rect(735,133+i*10,30,8,'#b17e61');
+ c.strokeStyle=lamps.length?'#eeeecee0':'#95ffca';c.lineWidth=4;c.setLineDash([9,7]);c.beginPath();c.arc(750,190,36,0,7);c.stroke();c.setLineDash([]);
+ path('#fff4d7',740,180,750,191,760,180,760,189,750,200,740,189);
+}
+function lantern(a,b,t){
+ c.save();c.translate(a*100+50,b*100+190);
+ oval(0,23,34,9,'#0d2d45aa');glow(0,0,58,'#ffc85caa');c.translate(0,Math.sin(t*2+a)*3);
+ c.strokeStyle='#ffdd83';c.lineWidth=5;c.beginPath();c.arc(0,-20,10,Math.PI,Math.PI*2);c.stroke();
+ rect(-19,-17,38,37,'#ff942e');rect(-14,-14,28,30,'#ffda53');rect(-8,-10,16,23,'#fff6ae');
+ rect(-23,16,46,7,'#ffe4a3');rect(-22,-22,44,7,'#ffe4a3');
+ path('#fff7ba',26,-34,29,-25,37,-22,29,-20,26,-11,23,-20,15,-22,23,-25);
+ c.restore();
+}
+function boat(t){
+ for(let i=0;i<trail.length;i++){
+  const [a,b]=trail[i];oval(50+a*100,190+b*100,4+i*1.3,4+i*1.3,'#aceee681')
+ }
+ c.save();c.translate(50+x*100,190+y*100+Math.sin(2*t)*2);c.rotate(angle);
+ path('#a8f4f166',0,-33,36,35,0,27,-36,35);
+ path('#072838',0,-43,29,-8,23,33,0,41,-23,33,-29,-8);
+ path('#fff1d0',0,-39,25,-7,19,30,0,34,-19,30,-25,-7);
+ path('#e9674f',0,-31,18,-4,14,25,-14,25,-18,-4);
+ rect(-14,-8,28,18,'#fdf2cc');rect(-10,-6,20,7,'#16546a');
+ rect(-7,16,14,9,'#843737');oval(0,-20,4,4,'#ffdf7d');
+ c.restore()
+}
+function draw(now){
+ const t=reduced?0:now/1000;
+ scenery(t);for(const [a,b] of lamps)lantern(a,b,t);boat(t);
+ if(!reduced&&flash!==null&&now-flash<500){
+  const k=(now-flash)/500;
+  c.strokeStyle='rgba(255,220,90,'+(1-k)+')';c.lineWidth=5;c.beginPath();c.arc(50+x*100,190+y*100,32+42*k,0,7);c.stroke();
+ }
+ requestAnimationFrame(draw);
+}
+start();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
