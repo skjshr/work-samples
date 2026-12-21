@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One cut, two formats · Daybreak</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:26px clamp(18px,5vw,68px);max-width:1110px;background:#191917;color:#fff2d9;font:17px/1.55 system-ui,sans-serif}
+header,footer,.meta{font:14px/1.5 ui-monospace,monospace;color:#ffc061}
+header,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px}
+h1,h2{font:400 clamp(39px,6vw,76px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:.7em 0 .25em}
+h2{font-size:32px;letter-spacing:-.02em}
+p{max-width:66ch;margin:10px 0 24px;color:#d8d5c9}
+.edits{display:grid;grid-template-columns:9fr 16fr;gap:clamp(16px,4vw,44px);max-width:820px}
+figure{margin:0;min-width:0}
+video{display:block;width:100%;background:#111;object-fit:contain}
+figcaption{margin:10px 0 15px;display:flex;justify-content:space-between;font-size:15px;gap:10px;flex-wrap:wrap}
+section,footer{border-top:1px solid #52524a;margin-top:26px;padding-top:18px}
+section video{max-width:680px}
+footer{color:#c3c0b4;font-size:13px}
+@media(max-width:650px){.edits{grid-template-columns:1fr}.portrait{max-width:min(100%,40vh);margin:auto}h1{margin-top:1em}}
+</style>
+<header><a href="../">← skjshr</a><span>DAYBREAK COFFEE CO. / EDITING STUDY</span></header>
+<main>
+<h1>One cut, two formats</h1>
+<p>The bean wakes up at seven. A center crop would lose the clock or the explanation, so I moved the text below the image for phones and kept it alongside for square feeds.</p>
+<div class="edits">
+<figure class="portrait">
+<video style="aspect-ratio:9/16" controls playsinline preload="metadata" aria-label="Vertical clip with on-screen text" src="vertical.mp4#t=0.01"></video>
+<figcaption>Vertical · 9:16 <a href="vertical.mp4" download>Save MP4</a></figcaption>
+</figure>
+<figure>
+<video style="aspect-ratio:1" controls playsinline preload="metadata" aria-label="Square clip with on-screen text" src="square.mp4#t=0.01"></video>
+<figcaption>Square · 1:1 <a href="square.mp4" download>Save MP4</a></figcaption>
+<h2>Why this moment?</h2>
+<div class="meta">00:03.00 – 00:13.50 &nbsp; / &nbsp; 10.5 seconds</div>
+<p>At 6:59 the bean is asleep. At 7:00 it becomes the rising sun. The last card reveals the name Daybreak. I kept those three beats and cut the opening question and closing editing note. Each line finishes on screen.</p>
+</figure>
+</div>
+<section>
+<div class="meta">SOURCE / 18 SECONDS / 16:9</div>
+<h2>Compare the original</h2>
+<video controls playsinline preload="metadata" style="aspect-ratio:16/9" aria-label="Original landscape motion study" src="source.mp4#t=0.01"></video>
+<p>I chose the timestamps manually and used FFmpeg to make both edits. This fictional brand study uses on-screen text and music. It demonstrates reframing and timing. There is no speech or audience retention data in this sample.</p>
+</section>
+</main>
+<footer>Independent sample made with AI assistance. <a href="../film/">Watch the original ad</a></footer>
+</html>
